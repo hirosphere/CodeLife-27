@@ -1,0 +1,19 @@
+[project]
+name = "pyside6-mvvm-tree"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "hirosphere", email = "umoof.x@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pyside6>=6.12.0",
+]
+
+[project.scripts]
+pyside6-mvvm-tree = "pyside6_mvvm_tree:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"

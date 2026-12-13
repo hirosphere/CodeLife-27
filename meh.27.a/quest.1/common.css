@@ -1,0 +1,142 @@
+*
+{
+	box-sizing : border-box;
+	margin : 0;
+	padding : 0;
+	font-family : sans-serif ;
+}
+
+html , textarea , input , button
+{
+	color: hsl( 0 , 0% , 30% ) ;
+}
+
+html
+{
+	overflow : scroll ;
+	background-color : hsl( 38 , 4% , 95% ) ;
+}
+
+body
+{
+	margin :  auto ;
+	min-height : 100vh ;
+	max-width : 800px ;
+
+	padding : 0 1em ;
+
+	background-color : hsl( 0 , 0% , 100% ) ;
+}
+
+article , section
+{
+	padding : 0em ;
+}
+
+.bar
+{
+	display: flex ;
+	gap : 1ex ;
+}
+
+h1 { text-align : center ; }
+
+button
+{
+	padding : 0.5ex 1em ;
+}
+
+.pink
+{
+	background-color:hsl( 180 , 60% , 95% ) ;
+}
+
+.GC
+{
+	display : flex ;
+	flex-direction : column ;
+	padding : 1ex ;
+	gap : 1ex ;
+}
+
+.GR
+{
+	display : flex ;
+	flex-direction : row ;
+	padding : 1ex ;
+	gap : 1ex ;
+}
+
+.JC
+{
+	justify-content : center ;
+}
+
+.CT_NODE
+{
+	margin : 0px ;
+	border : 1px solid hsl( 0 , 0% , 100% ) ;
+	display : flex ;
+
+	cursor : default ;
+	font-size : 30px ;
+}
+
+.CT_NODE .CT_NODE
+{
+	font-size : 61.8% ;
+}
+
+.CT_TITLE
+{
+	margin-right : 1px ;
+	width : 8em ;
+	overflow : hidden ;
+
+	padding : 0.4ex  1ex ;
+	line-height : 1.3 ;
+	word-break : keep-all ;
+
+	color : hsl( 50 , 4% , 45% ) ;
+}
+
+.CT_PARTS
+{
+	flex-grow: 1 ;
+}
+
+.NR_BODY
+{
+	display : flex ;
+	cursor : default ;
+	color : hsl( 0 , 0% , 50% ) ;
+	justify-content : stretch ;
+}
+
+.NR_LIST_SET
+{
+	flex-grow : 1 ;
+
+	display : flex ;
+	justify-content : stretch ;
+	gap : 0px ;
+}
+
+.NR_LIST
+{
+	flex-grow : 1 ;
+
+	display : flex ;
+	flex-direction : column ;
+	justify-content : stretch ;
+	gap : 1px ;
+}
+
+.NR_ITEM
+{
+	min-width : 4em ;
+	padding : 0.3ex 1em ;
+
+	text-align : center ;
+}
+
