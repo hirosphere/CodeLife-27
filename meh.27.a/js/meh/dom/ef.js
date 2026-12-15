@@ -1,5 +1,5 @@
 import * as dd from "./dd.js";
-import { State } from "../model/index.js";
+import { StateR } from "../model/index.js";
 import { Element } from "./node.js";
 const log = console.log;
 const create_factory = (ns, type) => (first, ...remain) => {
@@ -8,7 +8,7 @@ const create_factory = (ns, type) => (first, ...remain) => {
         return new Element({ ns, type, parts: [first, ...remain] });
     }
     if (typeof first == "object") {
-        if (first instanceof State) {
+        if (first instanceof StateR) {
             return new Element({ ns, type, parts: [first, ...remain] });
         }
         return new Element({ ns, type, spec: first, parts: remain });

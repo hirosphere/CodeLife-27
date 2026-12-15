@@ -59,7 +59,7 @@ export type action < ev extends Event = any > = ( ev : ev ) => void ;
 
 export type class_spec = string ;
 
-export type text = string | number | State < string > | State < number > ;
+export type text = string | number | State.r < string > | State.r < number > ;
 
 
 /* part slot */

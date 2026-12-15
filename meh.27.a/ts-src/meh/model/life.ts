@@ -57,7 +57,7 @@ export namespace Life
 	{
 		constructor
 		(
-			public src : Life | ud ,
+			protected src : Life | ud ,
 			public acts : Acts ,
 			protected refr ? : Refr
 		)

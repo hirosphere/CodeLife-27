@@ -1,8 +1,8 @@
 import * as dd from "./dd.js" ;
-import { State } from "../model/index.js" ;
+import { StateR } from "../model/index.js" ;
 import { Element } from "./node.js" ;
 const log = console.log ;
-type ua < t > = ( t | undefined ) ;
+
 
 type flex_args < el extends dd.target > =
 (
@@ -30,7 +30,7 @@ const create_factory = < el extends dd.target >
 
 	if ( typeof first == "object" )
 	{
-		if ( first instanceof State )
+		if ( first instanceof StateR )
 		{
 			return new Element ( { ns , type , parts : [ first , ... remain ] } ) ;
 		}
