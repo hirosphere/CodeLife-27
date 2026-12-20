@@ -30,7 +30,7 @@ export class Row < E >  extends State < E [] >
 		super ( com ) ;
 		this.#_renn = new Renn ( iv.map ( iv => ease ( iv ) ) , this ) ;
 
-		log ( `[Row] ctor ${ this.#_renn.els.map ( e => e.$ ) }` ) ;
+		// log ( `[Row] ctor ${ this.#_renn.els.map ( e => e?.$ ) }` ) ;
 	}
 
 	public get $ () : E []
@@ -45,8 +45,18 @@ export class Row < E >  extends State < E [] >
 
 	public at ( pos : number ) : ease < E > | ud { return this.renn.at ( pos ) ?.target }
 
-	public add ( new_v : E )
-	{}
+	public add ( new_v : E , pos ? : number ) : void
+	{
+		const e = ease ( new_v , ud ) ;
+		Life.set_com ( e , this.renn.add ( e , pos ) ) ;
+	}
+
+	public clear () : void
+	{
+		this.#_renn.clear () ;
+	}
+
+	public get length () : State.r.num {  return this.renn.length ; }
 
 	#_renn : Renn < ease < E > > ;
 }
@@ -69,7 +79,7 @@ namespace branch
 			super ( com ) ;
 			make_fields ( this , iv ) ;
 
-			log ( `[Branch] ctor ${ Object.keys ( iv ) }` ) ;
+		//	log ( `[Branch] ctor ${ Object.keys ( iv ) }` ) ;
 		}
 
 		public get $ () : T

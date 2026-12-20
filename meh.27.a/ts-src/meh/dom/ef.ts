@@ -1,5 +1,5 @@
 import * as dd from "./dd.js" ;
-import { StateR } from "../model/index.js" ;
+import { StateRo } from "../model/index.js" ;
 import { Element } from "./node.js" ;
 const log = console.log ;
 
@@ -30,7 +30,7 @@ const create_factory = < el extends dd.target >
 
 	if ( typeof first == "object" )
 	{
-		if ( first instanceof StateR )
+		if ( first instanceof StateRo )
 		{
 			return new Element ( { ns , type , parts : [ first , ... remain ] } ) ;
 		}

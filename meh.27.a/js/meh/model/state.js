@@ -1,14 +1,13 @@
 import { Life, _REFS_ } from "./life.js";
-export class StateR extends Life {
+export class StateRo extends Life {
     ref(acts, refr) {
         const ref = new State.Ref(this, acts, refr);
         this[_REFS_].add(ref);
         ref.acts.change?.(this.$);
-        return ref;
     }
     [_REFS_] = new Set;
 }
-export class State extends StateR {
+export class State extends StateRo {
     mod(fn) { this.$ = fn(this.$); }
 }
 (function (State) {

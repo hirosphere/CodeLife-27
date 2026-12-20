@@ -13,12 +13,13 @@ export class Node {
             update(src);
     }
     dispose(isroot = true) {
-        if (this.node && isroot)
-            this.node.remove();
-        this.node = undefined;
+        if (this.node_ && isroot)
+            this.node_.remove();
+        this.node_ = undefined;
         this.refr = this.refr?.dispose();
     }
-    node;
+    get node() { return this.node_; }
+    node_;
     refr;
 }
 export class Text extends Node {
@@ -28,9 +29,9 @@ export class Text extends Node {
         this.decl = decl;
     }
     build(ce, rel) {
-        this.node = document.createTextNode("");
-        this.bind_value(this.decl, new_v => this.node && (this.node.textContent = String(new_v)));
-        ce.insertBefore(this.node, rel);
+        this.node_ = document.createTextNode("");
+        this.bind_value(this.decl, new_v => this.node_ && (this.node_.textContent = String(new_v)));
+        ce.insertBefore(this.node_, rel);
         this.decl = undefined;
     }
 }
@@ -41,13 +42,14 @@ export class Element extends Node {
         this.decl = decl;
         if (!decl)
             return;
-        this.parts = create_part_slot(decl.parts);
+        if (decl.parts)
+            this.parts = create_part_slot(decl.parts, this);
     }
     build(ce, rel = null) {
         let decl = this.decl;
         if (!decl)
             return;
-        const el = this.node = document.createElement(decl.type);
+        const el = this.#_el = this.node_ = document.createElement(decl.type);
         let spec = decl.spec;
         if (spec) {
             spec.life?.ref({ term: () => { this.dispose(); } }, this.refr ??= new Refr);
@@ -93,13 +95,15 @@ export class Element extends Node {
         }
     }
     dispose(isroot = true) {
-        log(`[dispose] Element ${this.node} ${isroot}`);
+        // log ( `[Element] dispose ${ this.#_el } ${ isroot }` ) ;
         super.dispose();
         this.clist = this.clist?.dispose();
         this.parts = this.parts?.dispose(false);
     }
+    get el() { return this.#_el; }
     parts;
     clist;
+    #_el;
 }
 const set_attr = (el, name, val, ns) => {
     ns ?

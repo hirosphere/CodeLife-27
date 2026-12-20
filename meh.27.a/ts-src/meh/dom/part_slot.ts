@@ -1,28 +1,31 @@
+import { ud , log } from "../prime.js" ;
+import { Renn } from "../model/index.js" ;
 import * as dd from "./dd.js" ;
 import { Node , Text , Element } from "./node.js" ;
 
-//const log = console.log ;
-const log = ( ... args : any [] ) : void => {} ;
-
-const ud = undefined ;
 type ua < t > = t | undefined ;
 type ce = globalThis.Element | DocumentFragment ;
 
 
 export const create_part_slot =
 (
-	decls ? : dd.parts
+	decls : dd.parts ,
+	com : Element
 
 ) : ua < PartSlot > =>
 {
-	return decls && new Parser ( decls ).next_slot ( ud ) ;
+	return decls && new Parser ( decls , com ).next_slot ( ud ) ;
 }
 
 class Parser
 {
 	private pos = 0 ;
 
-	constructor ( private decls : dd.parts )
+	constructor
+	(
+		private decls : dd.parts ,
+		public readonly com : Element
+	)
 	{}
 
 	public next_slot ( prev : ua < PartSlot > ) : ua < PartSlot >
@@ -60,7 +63,7 @@ class Parser
 
 export abstract class PartSlot
 {
-	constructor ( protected prev : PartSlot | undefined )
+	constructor ( protected prev : PartSlot | ud )
 	{
 		if ( prev )  prev.next = this ;
 	}
@@ -75,6 +78,7 @@ export abstract class PartSlot
 	}
 
 	public next ? : PartSlot ;
+	public abstract get first_node () : globalThis.Node | ud ;
 }
 
 class StaticSlot  extends PartSlot
@@ -90,9 +94,6 @@ class StaticSlot  extends PartSlot
 
 		if ( ! decls )  return ;
 		if ( ! this.contents )  return ;
-
-		log ( `[ctor] StaticSlot` ) ;
-
 
 		for ( const decl of decls )
 		{
@@ -127,7 +128,12 @@ class StaticSlot  extends PartSlot
 
 		this.next?.dispose ( isroot ) ;
 
-		log ( `[dispose] Static Slot` ) ;
+		// log ( `[dispose] Static Slot` ) ;
+	}
+
+	public override get first_node () : globalThis.Node | ud
+	{
+		return this.contents ?.[ 0 ] ?.node ;
 	}
 
 	private contents : Node [] | undefined = [] ;
@@ -138,41 +144,91 @@ class RennSlot  extends PartSlot
 {
 	constructor
 	(
-		private decl : dd.EachSlot < any > ,
+		private decl : dd.EachSlot < any > | ud ,
 		rdr : Parser ,
 		prev : ua < PartSlot > ,
 	)
 	{
 		super ( prev ) ;
 
-		log ( `[ctor] RennSlot` ) ;
+		log ( `[RennSlot] ctor` ) ;
+
+		this.#_com = rdr.com ;
+
+		const acts : Renn.Acts =
+		{
+			term : () => {} ,
+			create : r => this.create ( r ) ,
+			delete : r => this.delete ( r ) ,
+		} ;
+
+		decl ?.renn.ref ( acts ) ;
 
 		rdr.next_slot ( this ) ;
 	}
 
 	public override build ( ce : ce ) : void
 	{
-		log ( `[build] RennSlot` ) ;
+		log ( `[RennSlot] build()` ) ;
+		
+		for ( const node of this.#_nodes )  node.build ( ce ) ;
 
-		this.decl.renn.each
-		(
-			e => this.decl.create ( e )
-		) ;
-
-		this.next?.build ( ce );
+		this.next ?.build ( ce );
 	}
 
-	private create ( start : number , next : number ) : void
+	private create ( { start , next } : Renn.range ) : void
 	{
-		;
+		if ( ! this.decl )  return ;
+
+		const ce = this.#_com?.el ;
+		const rel =
+		(
+			this.#_nodes [ start ] ?.node ??
+			this.next ?.first_node
+		) ;
+
+		// log ( `[RennSlot] create() ${ start } < ${ next }` ) ;
+
+		for ( let pos = start ; pos < next ; pos ++ )
+		{
+			const o = this.decl.renn.at ( pos ) ;
+			const node = o && this.decl.create ( o.target , o );
+			node && this.#_nodes.splice ( pos , 0 , node ) ;
+			
+			ce && node?.build ( ce , rel ) ;
+		}
+	}
+
+	private delete ( { start , next } : Renn.range ) : void
+	{
+		log ( `[RennSlot] delete ${ start } < ${ next }` ) ;
+
+		for ( let pos = next -1 ; pos >= start ; pos -- )
+		{
+			this.#_nodes [ pos ] ?.dispose () ;
+		}
+
+		this.#_nodes.splice ( start , next - start ) ;
 	}
 
 	public override dispose ( isroot : boolean ) : undefined
 	{
 		log ( `[dispose] RennSlot` ) ;
 
+		this.#_com = ud ;
+		this.#_nodes.length = 0 ;
+		this.decl = ud ;
+
 		this.next?.dispose ( isroot ) ;
 	}
+
+	public override get first_node () : globalThis.Node | ud
+	{
+		return this.#_nodes [ 0 ] ?.node  ??  this.next ?.first_node ;
+	}
+
+	#_nodes : Node [] = [] ;
+	#_com : Element | ud ;
 }
 
 
@@ -202,5 +258,10 @@ class KeySlot  extends PartSlot
 	{
 		log ( `[dispose] KeySlot` ) ;
 		this.next?.dispose ( isroot ) ;
+	}
+
+	public override get first_node () : globalThis.Node | ud
+	{
+		return ud ;
 	}
 }

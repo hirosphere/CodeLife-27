@@ -1,16 +1,16 @@
+import { ud, log } from "../prime.js";
 import * as dd from "./dd.js";
 import { Node, Text } from "./node.js";
-//const log = console.log ;
-const log = (...args) => { };
-const ud = undefined;
-export const create_part_slot = (decls) => {
-    return decls && new Parser(decls).next_slot(ud);
+export const create_part_slot = (decls, com) => {
+    return decls && new Parser(decls, com).next_slot(ud);
 };
 class Parser {
     decls;
+    com;
     pos = 0;
-    constructor(decls) {
+    constructor(decls, com) {
         this.decls = decls;
+        this.com = com;
     }
     next_slot(prev) {
         const decls = [];
@@ -57,7 +57,6 @@ class StaticSlot extends PartSlot {
             return;
         if (!this.contents)
             return;
-        log(`[ctor] StaticSlot`);
         for (const decl of decls) {
             this.contents.push(this.make_node(decl));
         }
@@ -79,7 +78,10 @@ class StaticSlot extends PartSlot {
         }
         this.contents = undefined;
         this.next?.dispose(isroot);
-        log(`[dispose] Static Slot`);
+        // log ( `[dispose] Static Slot` ) ;
+    }
+    get first_node() {
+        return this.contents?.[0]?.node;
     }
     contents = [];
 }
@@ -88,21 +90,55 @@ class RennSlot extends PartSlot {
     constructor(decl, rdr, prev) {
         super(prev);
         this.decl = decl;
-        log(`[ctor] RennSlot`);
+        log(`[RennSlot] ctor`);
+        this.#_com = rdr.com;
+        const acts = {
+            term: () => { },
+            create: r => this.create(r),
+            delete: r => this.delete(r),
+        };
+        decl?.renn.ref(acts);
         rdr.next_slot(this);
     }
     build(ce) {
-        log(`[build] RennSlot`);
-        this.decl.renn.each(e => this.decl.create(e));
+        log(`[RennSlot] build()`);
+        for (const node of this.#_nodes)
+            node.build(ce);
         this.next?.build(ce);
     }
-    create(start, next) {
-        ;
+    create({ start, next }) {
+        if (!this.decl)
+            return;
+        const ce = this.#_com?.el;
+        const rel = (this.#_nodes[start]?.node ??
+            this.next?.first_node);
+        // log ( `[RennSlot] create() ${ start } < ${ next }` ) ;
+        for (let pos = start; pos < next; pos++) {
+            const o = this.decl.renn.at(pos);
+            const node = o && this.decl.create(o.target, o);
+            node && this.#_nodes.splice(pos, 0, node);
+            ce && node?.build(ce, rel);
+        }
+    }
+    delete({ start, next }) {
+        log(`[RennSlot] delete ${start} < ${next}`);
+        for (let pos = next - 1; pos >= start; pos--) {
+            this.#_nodes[pos]?.dispose();
+        }
+        this.#_nodes.splice(start, next - start);
     }
     dispose(isroot) {
         log(`[dispose] RennSlot`);
+        this.#_com = ud;
+        this.#_nodes.length = 0;
+        this.decl = ud;
         this.next?.dispose(isroot);
     }
+    get first_node() {
+        return this.#_nodes[0]?.node ?? this.next?.first_node;
+    }
+    #_nodes = [];
+    #_com;
 }
 class KeySlot extends PartSlot {
     decl;
@@ -119,6 +155,9 @@ class KeySlot extends PartSlot {
     dispose(isroot) {
         log(`[dispose] KeySlot`);
         this.next?.dispose(isroot);
+    }
+    get first_node() {
+        return ud;
     }
 }
 //# sourceMappingURL=part_slot.js.map

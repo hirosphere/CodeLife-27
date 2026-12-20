@@ -1,6 +1,8 @@
 import { ud } from "../prime.js" ;
-import { Life , State , Renn, Row } from "../model/index.js" ;
+import { Life , State , Renn , Order , Row } from "../model/index.js" ;
 import { Element } from "./node.js" ;
+
+type llr < T > = T | State.r < T > ;
 
 export type target = HTMLElement | SVGElement | MathMLElement ;
 
@@ -32,18 +34,19 @@ export type style =
 		name in keyof CSSStyleDeclaration
 	] ?
 
-	: CSSStyleDeclaration [ name ] | State < CSSStyleDeclaration [ name ] > ;
+	: llr < CSSStyleDeclaration [ name ] > ;
 };
 
 export type attrs < E extends target > =
 {
 	[
 		name in keyof E  as
-			E [ name ] extends ( number | string | boolean ) ? name : never
-	] ? : E [ name ] | ud ;
+			E [ name ] extends ( attr ) ? name : never
+	
+	] ? : llr < E [ name ] | ud > ;
 };
 
-export type attr = string | number | boolean | ud ;
+type attr = string | number | boolean | ud ;
 
 export type actions =
 {
@@ -67,7 +70,7 @@ export type text = string | number | State.r < string > | State.r < number > ;
 export const each = < E >
 (
 	target : Renn < E > ,
-	create : ( e : E ) => Element
+	create : ( e : E , o : Order < E > ) => Element
 
 ) : EachSlot < E > => new EachSlot ( target , create ) ;
 
@@ -85,7 +88,7 @@ export class EachSlot < E >  extends PartSlot
 	constructor
 	(
 		public renn : Renn < E > ,
-		public create : ( e : E ) => Element
+		public create : ( e : E , o : Order < E > ) => Element
 	)
 	{ super () ; }
 }

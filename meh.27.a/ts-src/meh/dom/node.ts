@@ -10,9 +10,6 @@ type ce = globalThis.Element | DocumentFragment ;
 
 const log = console.log ;
 
-
-
-
 export abstract class Node
 {
 	public build ( ce : ce , rel : globalThis.Node | null = null ) : void {}
@@ -35,12 +32,14 @@ export abstract class Node
 
 	public dispose ( isroot : boolean = true ) : void
 	{
-		if ( this.node && isroot )  this.node.remove () ;
-		this.node = undefined ;
+		if ( this.node_ && isroot )  this.node_.remove () ;
+		this.node_ = undefined ;
 		this.refr = this.refr ?.dispose () ;
 	}
 
-	protected node : ua < globalThis.Text | globalThis.Element > ;
+	public get node () : globalThis.Node | ud {  return this.node_ ;  }
+
+	protected node_ : ua < globalThis.Text | globalThis.Element > ;
 	protected refr : Refr | ud ;
 }
 
@@ -55,15 +54,15 @@ export class Text  extends Node
 
 	public override build ( ce : ce , rel : globalThis.Node | null ) : void
 	{
-		this.node = document.createTextNode ( "" ) ;
+		this.node_ = document.createTextNode ( "" ) ;
 
 		this.bind_value
 		(
 			this.decl ,
-			new_v => this.node && ( this.node.textContent = String ( new_v ) )
+			new_v => this.node_ && ( this.node_.textContent = String ( new_v ) )
 		) ;
 
-		ce.insertBefore ( this.node , rel ) ;
+		ce.insertBefore ( this.node_ , rel ) ;
 		this.decl = undefined ;
 	}
 }
@@ -76,7 +75,7 @@ export class Element < el extends dd.target = any >  extends Node
 	{
 		super () ;
 		if ( ! decl )  return ;
-		this.parts = create_part_slot ( decl.parts ) ;
+		if ( decl.parts ) this.parts = create_part_slot ( decl.parts , this ) ;
 	}
 
 	public override build
@@ -88,7 +87,7 @@ export class Element < el extends dd.target = any >  extends Node
 	{
 		let decl = this.decl ;  if ( ! decl )  return ;
 
-		const el = this.node = document.createElement ( decl.type ) ;
+		const el = this.#_el = this.node_ = document.createElement ( decl.type ) ;
 
 		let spec = decl.spec ;
 
@@ -159,7 +158,7 @@ export class Element < el extends dd.target = any >  extends Node
 
 	public override dispose ( isroot : boolean = true ) : void
 	{
-		log ( `[dispose] Element ${ this.node } ${ isroot }` ) ;
+		// log ( `[Element] dispose ${ this.#_el } ${ isroot }` ) ;
 
 		super.dispose () ;
 
@@ -167,8 +166,11 @@ export class Element < el extends dd.target = any >  extends Node
 		this.parts = this.parts ?. dispose ( false ) ;
 	}
 
+	public get el () : dd.target | ud { return  this.#_el ; }
+
 	private parts : ua < PartSlot > ;
 	private clist : ua < ClassList > ;
+	#_el : dd.target | ud ;
 }
 
 const set_attr = ( el : dd.target , name : string , val : any , ns : string ) =>

@@ -11,7 +11,6 @@ export class Life {
     ref(acts, refr) {
         const ref = new Life.Ref(this, acts, refr);
         this[_REFS_]?.add(ref);
-        return ref;
     }
     [_TERM_](isroot) {
         this[_PARTS_]?.forEach(part => part[_TERM_](false));
@@ -26,8 +25,13 @@ export class Life {
     [_PARTS_];
     [_REFS_] = new Set;
     /* */
-    static term(lf) {
-        lf[_TERM_](true);
+    static set_com = (lf, com) => {
+        lf[_COM_] && lf[_COM_][_PARTS_]?.delete(lf);
+        lf[_COM_] = com;
+        com?.[_PARTS_]?.add(lf);
+    };
+    static term(life) {
+        life[_TERM_](true);
     }
 }
 const parts = (lf) => (lf[_PARTS_] ??= new Set);
@@ -40,7 +44,7 @@ const parts = (lf) => (lf[_PARTS_] ??= new Set);
             this.src = src;
             this.acts = acts;
             this.refr = refr;
-            refr?.add(this);
+            refr?.set(this);
         }
         un() {
             this.src?.[_REFS_]?.delete(this);
@@ -55,7 +59,7 @@ const parts = (lf) => (lf[_PARTS_] ??= new Set);
     Life.Ref = Ref;
 })(Life || (Life = {}));
 export class Refr {
-    add(ref) {
+    set(ref) {
         this.#_refs?.add(ref);
     }
     remove(ref) {

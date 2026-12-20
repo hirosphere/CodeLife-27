@@ -13,11 +13,10 @@ export class Life
 		com && parts ( com ).add ( this ) ;
 	}
 
-	public ref ( acts : Life.Acts , refr ? : Refr ) : Life.Ref
+	public ref ( acts : Life.Acts , refr ? : Refr ) : void
 	{
 		const ref = new Life.Ref ( this, acts , refr ) ;
-		this [ _REFS_ ]?.add ( ref ) ;
-		return ref ;
+		this [ _REFS_ ] ?.add ( ref ) ;
 	}
 
 	public [ _TERM_ ] ( isroot : boolean ) : void
@@ -32,15 +31,22 @@ export class Life
 		this [ _COM_ ] = ud ;
 	}
 
-	public [ _COM_ ] : Life | ud ;
+	public [ _COM_ ] : Life | ud ;	
 	public [ _PARTS_ ] : Set < Life > | ud ;
 	public [ _REFS_ ] : Set < Life.Ref > | ud = new Set  ;
 
 	/* */
 
-	public static term ( lf : Life ) : ud
+	public static set_com = ( lf : Life , com : Life | ud ) : void =>
 	{
-		lf [ _TERM_ ] ( true ) ;
+		lf [ _COM_ ] && lf [ _COM_ ] [_PARTS_] ?.delete ( lf ) ;
+		lf [ _COM_ ] = com ;
+		com ?.[ _PARTS_ ] ?.add ( lf ) ;
+	}
+
+	public static term ( life : Life ) : ud
+	{
+		life [ _TERM_ ] ( true ) ;
 	}
 }
 
@@ -62,7 +68,7 @@ export namespace Life
 			protected refr ? : Refr
 		)
 		{
-			refr?.add ( this ) ;
+			refr?.set ( this ) ;
 		}
 
 		public un () : void
@@ -82,7 +88,7 @@ export namespace Life
 
 export class Refr
 {
-	public add ( ref : Life.Ref ) : void
+	public set ( ref : Life.Ref ) : void
 	{
 		this.#_refs?.add ( ref ) ;
 	}

@@ -8,7 +8,7 @@
 
 html , textarea , input , button
 {
-	color: hsl( 0 , 0% , 30% ) ;
+	color: hsl( 0 , 0% , 50% ) ;
 }
 
 html
@@ -28,10 +28,6 @@ body
 	background-color : hsl( 0 , 0% , 100% ) ;
 }
 
-article , section
-{
-	padding : 0em ;
-}
 
 .bar
 {
@@ -39,17 +35,22 @@ article , section
 	gap : 1ex ;
 }
 
+
+h2 , h3 , h4
+{
+	border-radius : 0.2ex ;
+	background : hsl( 180 , 60% , 96% ) ;
+	padding : 0.15ex  1.2ex  0.3ex ;
+	color : hsl( 180 , 5% , 50% ) ;
+}
+
 h1 { text-align : center ; }
 
 button
 {
-	padding : 0.5ex 1em ;
+	padding : 0.4ex 0.8em ;
 }
 
-.pink
-{
-	background-color:hsl( 180 , 60% , 95% ) ;
-}
 
 .GC
 {
@@ -67,10 +68,8 @@ button
 	gap : 1ex ;
 }
 
-.JC
-{
-	justify-content : center ;
-}
+.JC { justify-content : center ; }
+.AC { align-items : center ; }
 
 .CT_NODE
 {

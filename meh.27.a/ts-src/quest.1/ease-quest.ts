@@ -1,4 +1,5 @@
-import { st , ease , dd , Element , ef , each , key , ud , log , times } from "../meh/index.js" ;
+import { Life , State , st , Order , ease , dd , Element , ef , each , key , ud , log , times } from "../meh/index.js" ;
+import { _COM_ } from "../meh/model/life.js";
 
 namespace DM
 {
@@ -50,22 +51,30 @@ namespace VC
 	
 	const Input = ( vm : VM.Input ) => ef.div
 	(
-		{ class : "GR" } ,
+		{ class : "GR  AC" } ,
 		ef.span ( vm.title ) ,
 		ef.button ( { passive : { click : () => vm.target.$ = 0 } } , "= 0" ) ,
 		ef.button ( { passive : { click : () => vm.target.$ /= 7 } } , "/= 7" ) ,
 		ef.button ( { passive : { click : () => vm.target.$ -- } } , "--" ) ,
 		ef.button ( { passive : { click : () => vm.target.$ ++ } } , "++" ) ,
 		ef.button ( { passive : { click : () => vm.target.$ *= 13 } } , "*= 13" ) ,
-		ef.span ( vm.target ) ,
+		Num ( vm.target ) ,
 	) ;
+
+	const Num = ( v : dd.text ) => ef.span
+	(
+		{ style : { minWidth : "7em" , background : "hsl( 45 , 3% , 97% )" , padding : "0.3ex  1ex" , textAlign : "left" } } ,
+		v
+	) ;
+
+	const B = ( title : dd.text , op : () => void ) => ef.button ( { passive : { click : op } } , title ) ;
 
 	const Quest = () =>
 	{
 		const num = ease ( 0 ) ;
 		const str = ease ( "****" ) ;
 		const bool_t = ease < boolean > ( false ) ;
-		const row = ease ( [ 5 , 6 , 7 ] ) ;
+		const row = ease < number [] > ( [ 5 , 6 , 7 ] ) ;
 		const bra = ease ( { h : 90 , s : 0.6 , l : 0.6 , ar : [ "eins" , "deux"  , "tri"] } ) ;
 
 		num.mod ( v => v / 77 ) ;
@@ -89,16 +98,45 @@ namespace VC
 			(
 				{ class : "GC" } ,
 				ef.h3 ( "... ar.map" ) ,
-				...row.renn.els.map ( ( m , i ) => Input ( { title : `Number ${ i }` , target : m } ) ) ,
+				...row.renn.els.map ( ( m , i ) => Input ( { title : `map ${ i }` , target : m } ) ) ,
 			) ,
 			ef.div
 			(
 				{ class : "GC" } ,
 				ef.h3 ( "each ( row )" ),
-				each ( row.renn , e => ef.li ( e ) )
+				ef.div
+				(
+					{ class : "GR" } ,
+					B ( "Clear" , () => row.clear () ) ,
+					B ( "+N" , () => row.add ( rnd ( 20 ) ) ) ,
+					Num ( row.length ) ,
+				) ,
+				each
+				(
+					row.renn ,
+					( e , o ) => ef.li ( Input ( { title :`each ${ o.$ }` , target : e } ) )
+				) ,
+				ef.div ( { class : "GR" } , "Next" ) ,
 			) ,
+			ef.div
+			(
+				{ class: "GC" } ,
+				each ( row.renn , ( e , o ) => Ord ( o ) ) ,
+			) ,			
+		) ;
+	} ;
+
+	const Ord = ( o : Order < st.num > ) =>
+	{
+		return ef.div
+		(
+			{ class : "GR" } ,
+			B ( "D" , () => o.delete () ) ,
+			Num ( o.target ) ,
 		) ;
 	}
+
+	const rnd = ( n : number ) : number => Math.floor ( Math.random () * n ) ;
 }
 
 export const main = () : Element =>

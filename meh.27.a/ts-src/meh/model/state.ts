@@ -1,22 +1,21 @@
 import { ud , log } from "../prime.js" ;
 import { Life , _REFS_ , Refr } from "./life.js" ;
 
-export abstract class StateR < T > extends Life
+export abstract class StateRo < T > extends Life
 {
 	public abstract get $ () : T ;
 
-	public override ref ( acts : State.Acts < T > , refr ? : Refr ) : State.Ref < T >
+	public override ref ( acts : State.Acts < T > , refr ? : Refr ) : void
 	{
 		const ref = new State.Ref ( this, acts , refr ) ;
 		this [ _REFS_ ].add ( ref ) ;
 		ref.acts.change ?.( this.$ ) ;
-		return ref ;
 	}
 
 	public override [ _REFS_ ] = new Set < State.Ref < T > > ;
 }
 
-export abstract class State < T >  extends StateR < T >
+export abstract class State < T >  extends StateRo < T >
 {
 	public abstract get $ () : T ;
 	public abstract set $ ( new_v : T ) ;
@@ -81,7 +80,7 @@ export namespace State
 
 export namespace State
 {
-	export interface r < T >  extends StateR < T > {}
+	export interface r < T >  extends StateRo < T > {}
 }
 
 export namespace State.r

@@ -1,4 +1,5 @@
-import { log } from "../prime.js";
+import { ud } from "../prime.js";
+import { Life } from "./life.js";
 import { State } from "./state.js";
 import { Renn } from "./renn.js";
 export function ease(iv, com) {
@@ -13,7 +14,7 @@ export class Row extends State {
     constructor(com, iv = []) {
         super(com);
         this.#_renn = new Renn(iv.map(iv => ease(iv)), this);
-        log(`[Row] ctor ${this.#_renn.els.map(e => e.$)}`);
+        // log ( `[Row] ctor ${ this.#_renn.els.map ( e => e?.$ ) }` ) ;
     }
     get $() {
         return this.#_renn.els.map(e => e.$);
@@ -21,7 +22,14 @@ export class Row extends State {
     set $(new_v) { }
     get renn() { return this.#_renn; }
     at(pos) { return this.renn.at(pos)?.target; }
-    add(new_v) { }
+    add(new_v, pos) {
+        const e = ease(new_v, ud);
+        Life.set_com(e, this.renn.add(e, pos));
+    }
+    clear() {
+        this.#_renn.clear();
+    }
+    get length() { return this.renn.length; }
     #_renn;
 }
 var branch;
@@ -30,7 +38,7 @@ var branch;
         constructor(com, iv) {
             super(com);
             make_fields(this, iv);
-            log(`[Branch] ctor ${Object.keys(iv)}`);
+            //	log ( `[Branch] ctor ${ Object.keys ( iv ) }` ) ;
         }
         get $() {
             return {};
