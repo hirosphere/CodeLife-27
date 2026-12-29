@@ -43,9 +43,12 @@ namespace VC
 
 		return ef.article
 		(
-			{ class : "GC" , attrs : { tabIndex : 1 } } ,
 			ef.h2 ( "Ease Quest" ) ,
-			Quest () ,
+			ef.div
+			(
+				{ class : "GC" } ,
+				Quest () ,
+			) ,
 		) ;
 	}
 	

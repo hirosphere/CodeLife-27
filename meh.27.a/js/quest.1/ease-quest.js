@@ -23,7 +23,7 @@ var VC;
 (function (VC) {
     VC.App = () => {
         const vm = new VM.App;
-        return ef.article({ class: "GC", attrs: { tabIndex: 1 } }, ef.h2("Ease Quest"), Quest());
+        return ef.article(ef.h2("Ease Quest"), ef.div({ class: "GC" }, Quest()));
     };
     const Input = (vm) => ef.div({ class: "GR  AC" }, ef.span(vm.title), ef.button({ passive: { click: () => vm.target.$ = 0 } }, "= 0"), ef.button({ passive: { click: () => vm.target.$ /= 7 } }, "/= 7"), ef.button({ passive: { click: () => vm.target.$-- } }, "--"), ef.button({ passive: { click: () => vm.target.$++ } }, "++"), ef.button({ passive: { click: () => vm.target.$ *= 13 } }, "*= 13"), Num(vm.target));
     const Num = (v) => ef.span({ style: { minWidth: "7em", background: "hsl( 45 , 3% , 97% )", padding: "0.3ex  1ex", textAlign: "left" } }, v);

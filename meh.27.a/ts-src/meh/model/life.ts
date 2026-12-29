@@ -13,7 +13,7 @@ export class Life
 		com && parts ( com ).add ( this ) ;
 	}
 
-	public ref ( acts : Life.Acts , refr ? : Refr ) : void
+	public ref ( acts : Life.Acts , refr ? : PolyRefr ) : void
 	{
 		const ref = new Life.Ref ( this, acts , refr ) ;
 		this [ _REFS_ ] ?.add ( ref ) ;
@@ -65,7 +65,7 @@ export namespace Life
 		(
 			protected src : Life | ud ,
 			public acts : Acts ,
-			protected refr ? : Refr
+			protected refr ? : PolyRefr
 		)
 		{
 			refr?.set ( this ) ;
@@ -86,7 +86,13 @@ export namespace Life
 	}
 }
 
-export class Refr
+export interface Referrer
+{
+	set ( ref : Life.Ref ) : void ;
+	remove ( ref : Life.Ref ) : void ;
+}
+
+export class PolyRefr
 {
 	public set ( ref : Life.Ref ) : void
 	{

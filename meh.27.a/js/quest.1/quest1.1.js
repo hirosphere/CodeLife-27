@@ -2,6 +2,8 @@ import { dom, ef, each, key, Renn, ud } from "../meh/index.js";
 import * as ct from "./col-tree.js";
 import * as dyncol from "./dyn-ref.js";
 import * as eq from "./ease-quest.js";
+import * as lsel from "./listsel.js";
+import { EvalApp } from "./eval.js";
 const log = console.log;
 console.log("Meh.27.A  Quest 1.1");
 const eid = (id) => document.getElementById(id);
@@ -34,6 +36,8 @@ const q1 = () => {
     eid("1.dispose")?.addEventListener("click", () => disposes.forEach(op => op()));
 };
 if (arts) {
+    EvalApp().build(arts);
+    lsel.vc.App1().build(arts);
     eq.main().build(arts);
     dyncol.main(arts);
     ct.main().build(arts);

@@ -1,13 +1,15 @@
-import { dom , ef , sf , mf, each , key , Renn , ud } from "../meh/index.js" ;
+import { dom , ef , sf , mf, each , key , Renn , ud , Element } from "../meh/index.js" ;
 import * as ct from "./col-tree.js" ;
 import * as dyncol from "./dyn-ref.js" ;
 import * as eq from "./ease-quest.js" ;
+import * as lsel from "./listsel.js" ;
+import { EvalApp } from "./eval.js" ;
 
 const log = console.log ;
 
 console.log ( "Meh.27.A  Quest 1.1" ) ;
 
-const eid = ( id :string ) : Element | null => document.getElementById ( id ) ;
+const eid = ( id :string ) : globalThis.Element | null => document.getElementById ( id ) ;
 
 const body = document.body ;
 const arts = document.getElementById ( "arts" ) ;
@@ -74,6 +76,8 @@ const q1 = () : void =>
 
 if ( arts )
 {
+	EvalApp () .build ( arts ) ;
+	lsel.vc.App1 () .build ( arts ) ;
 	eq.main () .build ( arts ) ;
 	dyncol.main ( arts ) ;
 	ct.main () .build ( arts ) ;

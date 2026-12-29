@@ -1,13 +1,13 @@
 import { ud } from "../prime.js";
 import { create_part_slot } from "./part_slot.js";
-import { State, Refr } from "../model/index.js";
+import { State, PolyRefr } from "../model/index.js";
 const log = console.log;
 export class Node {
     build(ce, rel = null) { }
     bind_value(src, update) {
         if (src instanceof State) {
             let change = () => update(src.$);
-            src.ref({ change }, this.refr ??= new Refr);
+            src.ref({ change }, this.refr ??= new PolyRefr);
         }
         else
             update(src);
@@ -52,9 +52,10 @@ export class Element extends Node {
         const el = this.#_el = this.node_ = document.createElement(decl.type);
         let spec = decl.spec;
         if (spec) {
-            spec.life?.ref({ term: () => { this.dispose(); } }, this.refr ??= new Refr);
+            spec.life?.ref({ term: () => { this.dispose(); } }, this.refr ??= new PolyRefr);
             this.build_class(el, spec.class);
             this.build_style(el, spec.style);
+            this.build_props(el, spec.props);
             this.build_attrs(el, spec.attrs, decl.ns);
             this.build_act(el, true, spec.passive);
             this.build_act(el, false, spec.active);
@@ -78,6 +79,13 @@ export class Element extends Node {
             return;
         for (const [prop, val] of Object.entries(decl)) {
             this.bind_value(val, val => el.style[prop] = val);
+        }
+    }
+    build_props(el, decl) {
+        if (!decl)
+            return;
+        for (const [name, val] of Object.entries(decl)) {
+            this.bind_value(val, val => el[name] = val);
         }
     }
     build_attrs(el, decl, ns) {

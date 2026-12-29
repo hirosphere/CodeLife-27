@@ -8,7 +8,7 @@
 
 html , textarea , input , button
 {
-	color: hsl( 0 , 0% , 50% ) ;
+	color: hsl( 0 , 0% , 30% ) ;
 }
 
 html
@@ -38,10 +38,10 @@ body
 
 h2 , h3 , h4
 {
-	border-radius : 0.2ex ;
-	background : hsl( 180 , 60% , 96% ) ;
+	border-radius : 0.9ex ;
+	background : hsl(84 , 40% , 45% ) ;
 	padding : 0.15ex  1.2ex  0.3ex ;
-	color : hsl( 180 , 5% , 50% ) ;
+	color : hsl( 180 , 0% , 100% ) ;
 }
 
 h1 { text-align : center ; }
@@ -139,3 +139,28 @@ button
 	text-align : center ;
 }
 
+
+.TABS
+{
+	display : flex ;
+	cursor : default ;
+	list-style : none ;
+	gap : 0.4ex ;
+}
+
+.TABS > li
+{
+	border-radius : 1ex  0 ;
+	border : 1px  solid  hsl( 0 , 0% , 90% ) ;
+	border-block-end : 3px  solid  hsl( 0 , 0% , 90% ) ;
+	min-inline-size : 4em ;
+
+	padding-block : 0.5ex ;
+	padding-inline : 1em ;
+	text-align : center ;
+}
+
+.TABS > li:hover
+{
+	background : hsl( 0 , 0% , 97% ) ;
+}

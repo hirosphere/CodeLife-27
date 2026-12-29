@@ -58,7 +58,7 @@ const parts = (lf) => (lf[_PARTS_] ??= new Set);
     }
     Life.Ref = Ref;
 })(Life || (Life = {}));
-export class Refr {
+export class PolyRefr {
     set(ref) {
         this.#_refs?.add(ref);
     }

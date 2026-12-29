@@ -1,7 +1,7 @@
 import { Life, _REFS_ } from "./life.js";
 export class StateRo extends Life {
     ref(acts, refr) {
-        const ref = new State.Ref(this, acts, refr);
+        const ref = acts instanceof State.Ref ? acts : new State.Ref(this, acts, refr);
         this[_REFS_].add(ref);
         ref.acts.change?.(this.$);
     }

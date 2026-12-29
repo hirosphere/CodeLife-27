@@ -1,7 +1,7 @@
 import { ud } from "../prime.js" ;
 import * as dd from "./dd.js" ;
 import { create_part_slot , PartSlot } from "./part_slot.js" ;
-import { Life , State , Refr } from "../model/index.js" ;
+import { Life , State , PolyRefr } from "../model/index.js" ;
 
 type ua < t > = ( t | undefined ) ;
 type ce = globalThis.Element | DocumentFragment ;
@@ -24,7 +24,7 @@ export abstract class Node
 		if ( src instanceof State )
 		{
 			let change = () => update ( src.$ ) ;
-			src.ref ( { change } , this.refr ??= new Refr )
+			src.ref ( { change } , this.refr ??= new PolyRefr )
 		}
 
 		else update ( src ) ;
@@ -40,7 +40,7 @@ export abstract class Node
 	public get node () : globalThis.Node | ud {  return this.node_ ;  }
 
 	protected node_ : ua < globalThis.Text | globalThis.Element > ;
-	protected refr : Refr | ud ;
+	protected refr : PolyRefr | ud ;
 }
 
 
@@ -96,11 +96,12 @@ export class Element < el extends dd.target = any >  extends Node
 			spec.life?.ref
 			(
 				{ term : () => {  this.dispose () ; } } ,
-				this.refr ??= new Refr
+				this.refr ??= new PolyRefr
 			) ;
 
 			this.build_class ( el , spec.class ) ;
 			this.build_style ( el , spec.style ) ;
+			this.build_props ( el , spec.props ) ;
 			this.build_attrs ( el , spec.attrs , decl.ns ) ;
 			this.build_act ( el , true , spec.passive ) ;
 			this.build_act ( el , false , spec.active ) ;
@@ -119,14 +120,14 @@ export class Element < el extends dd.target = any >  extends Node
 		this.decl = decl = undefined ;
 	}
 
-	private build_class ( el : dd.target , decl : ua < dd.class_spec > ) : void
+	private build_class ( el : dd.target , decl : dd.class_spec | ud ) : void
 	{
 		if ( ! decl )  return ;
 
 		this.clist = new ClassList ( el , decl ) ;
 	}
 
-	private build_style ( el : dd.target , decl : ua < dd.style > ) : void
+	private build_style ( el : dd.target , decl : dd.style | ud ) : void
 	{
 		if ( ! decl )  return ;
 
@@ -136,7 +137,17 @@ export class Element < el extends dd.target = any >  extends Node
 		}
 	}
 
-	private build_attrs ( el : dd.target , decl : ua < dd.attrs < el > > , ns : string ) : void
+	private build_props ( el : dd.target , decl : dd.props < el > | ud ) : void
+	{
+		if ( ! decl )  return ;
+
+		for ( const [ name , val ] of Object.entries ( decl ) )
+		{
+			this.bind_value ( val , val => ( el as any ) [ name ] = val ) ;
+		}
+	}
+
+	private build_attrs ( el : dd.target , decl : dd.attrs < el > | ud , ns : string ) : void
 	{
 		if ( ! decl )  return ;
 

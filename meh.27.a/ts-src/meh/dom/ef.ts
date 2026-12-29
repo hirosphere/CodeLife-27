@@ -24,24 +24,17 @@ const create_factory = < el extends dd.target >
 		first instanceof Element ||
 		first instanceof dd.PartSlot
 	)
-	{
 		return new Element ( { ns , type , parts : [ first , ... remain ] } ) ;
-	}
 
 	if ( typeof first == "object" )
 	{
 		if ( first instanceof StateRo )
-		{
 			return new Element ( { ns , type , parts : [ first , ... remain ] } ) ;
-		}
-
 		return new Element ( { ns , type , spec : first , parts : remain } ) ;
 	}
 
 	if ( first !== undefined )
-	{
 		return new Element ( { ns , type , parts : [ first , ... remain ] } ) ;
-	}
 
 	return new Element ( { ns , type } ) ;
 

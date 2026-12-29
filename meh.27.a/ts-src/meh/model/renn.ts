@@ -1,5 +1,5 @@
 import { ud , log } from "../prime.js" ;
-import { Life , _COM_ , _REFS_ , _TERM_ , Refr } from "./life.js" ;
+import { Life , _COM_ , _REFS_ , _TERM_ , PolyRefr } from "./life.js" ;
 import { State } from "./state.js" ;
 
 
@@ -13,7 +13,7 @@ export class Renn < E >  extends Life
 		this.#_length = new State.Entity ( this , iv.length ) ;
 	}
 
-	public override ref ( acts : Renn.Acts , refr ? : Refr ) : void
+	public override ref ( acts : Renn.Acts , refr ? : PolyRefr ) : void
 	{
 		const ref = new Renn.Ref ( this, acts , refr ) ;
 		this [ _REFS_ ].add ( ref ) ;
@@ -165,7 +165,7 @@ export namespace Renn
 		(
 			protected src : Renn < E > | ud ,
 			public acts : Acts ,
-			protected refr ? : Refr
+			protected refr ? : PolyRefr
 		)
 		{ super ( src , acts , refr ) ; }
 	}

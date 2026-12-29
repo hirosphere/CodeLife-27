@@ -4,18 +4,15 @@ import { Element } from "./node.js";
 const log = console.log;
 const create_factory = (ns, type) => (first, ...remain) => {
     if (first instanceof Element ||
-        first instanceof dd.PartSlot) {
+        first instanceof dd.PartSlot)
         return new Element({ ns, type, parts: [first, ...remain] });
-    }
     if (typeof first == "object") {
-        if (first instanceof StateRo) {
+        if (first instanceof StateRo)
             return new Element({ ns, type, parts: [first, ...remain] });
-        }
         return new Element({ ns, type, spec: first, parts: remain });
     }
-    if (first !== undefined) {
+    if (first !== undefined)
         return new Element({ ns, type, parts: [first, ...remain] });
-    }
     return new Element({ ns, type });
 };
 class Handler {

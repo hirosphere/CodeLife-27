@@ -1,13 +1,13 @@
 import { ud , log } from "../prime.js" ;
-import { Life , _REFS_ , Refr } from "./life.js" ;
+import { Life , _REFS_ , PolyRefr } from "./life.js" ;
 
 export abstract class StateRo < T > extends Life
 {
 	public abstract get $ () : T ;
 
-	public override ref ( acts : State.Acts < T > , refr ? : Refr ) : void
+	public override ref ( acts : State.Acts < T > | State.Ref < T > , refr ? : PolyRefr ) : void
 	{
-		const ref = new State.Ref ( this, acts , refr ) ;
+		const ref = acts instanceof State.Ref ? acts : new State.Ref ( this, acts , refr ) ;
 		this [ _REFS_ ].add ( ref ) ;
 		ref.acts.change ?.( this.$ ) ;
 	}
@@ -35,7 +35,7 @@ export namespace State
 		(
 			protected src : Life | ud ,
 			public acts : Acts < T > ,
-			protected refr ? : Refr
+			protected refr ? : PolyRefr
 		)
 		{ super ( src , acts , refr ) }
 	}

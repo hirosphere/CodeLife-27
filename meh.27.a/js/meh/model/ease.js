@@ -40,10 +40,8 @@ var branch;
             make_fields(this, iv);
             //	log ( `[Branch] ctor ${ Object.keys ( iv ) }` ) ;
         }
-        get $() {
-            return {};
-        }
-        set $(new_v) { }
+        get $() { return get_fields(this); }
+        set $(nv) { set_fields(this, nv); }
         tag = "Branch.Entity";
     }
     branch.Entity = Entity;
@@ -54,6 +52,20 @@ var branch;
     const make_fields = (ent, iv) => {
         for (const [name, value] of Object.entries(iv)) {
             ent[name] = ease(value, ent);
+        }
+    };
+    const get_fields = (ent) => {
+        const rt = {};
+        for (const [name, st] of Object.entries(ent)) {
+            if (st instanceof State)
+                rt[name] = st.$;
+        }
+        return rt;
+    };
+    const set_fields = (ent, nv) => {
+        for (const [name, st] of Object.entries(ent)) {
+            if (st instanceof State)
+                st.$ = nv[name];
         }
     };
 })(branch || (branch = {}));
